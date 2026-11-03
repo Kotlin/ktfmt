@@ -1,0 +1,25 @@
+fun emptyBranches(x: Boolean) {
+  if (x)  else println()
+  if (x) ;
+  if (x) println() else ;
+}
+
+fun commentsAroundBody(x: Boolean) {
+  if (x) foo() // why
+  else bar()
+  if (x) /* c */ foo()
+  if (x) foo() /* d */ else bar()
+  if (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)
+      foooooooooooooooooooooooooooooooooooooooo() // why
+  else bar()
+  if (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx) /* c */
+      foooooooooooooooooooooooooooooooooooooooooooooooooo()
+  if (x) // why
+   foo()
+  if (x)
+      // why
+      foo()
+  else
+  // because
+  bar()
+}
