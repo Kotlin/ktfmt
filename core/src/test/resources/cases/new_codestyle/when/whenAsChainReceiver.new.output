@@ -1,9 +1,8 @@
 fun f(x: Int) {
     when (x) {
-            1 -> 1
-            else -> 2
-        }
-        .let { println(it) }
+        1 -> 1
+        else -> 2
+    }.let { println(it) }
         .also { println(it) }
         .toString()
         .plus("someLongSuffix")
