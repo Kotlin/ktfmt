@@ -41,6 +41,7 @@ import org.jetbrains.kotlin.psi.KtQualifiedExpression
 import org.jetbrains.kotlin.psi.KtSimpleNameExpression
 import org.jetbrains.kotlin.psi.KtValueArgument
 import org.jetbrains.kotlin.psi.KtValueArgumentList
+import org.jetbrains.kotlin.psi.KtWhenExpression
 import org.jetbrains.kotlin.psi.psiUtil.children
 import org.jetbrains.kotlin.psi.psiUtil.getNextSiblingIgnoringWhitespace
 import org.jetbrains.kotlin.psi.psiUtil.getPrevSiblingIgnoringWhitespace
@@ -426,6 +427,7 @@ internal val KtExpression?.isBlockLikeChainPart: Boolean
         is KtLambdaExpression -> isBlockLikeChainPart
         is KtArrayAccessExpression -> isBlockLikeChainPart
         is KtQualifiedExpression -> selectorExpression.isBlockLikeChainPart
+        is KtWhenExpression -> true
         else -> false
       }
 
