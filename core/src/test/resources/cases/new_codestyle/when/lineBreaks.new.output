@@ -9,12 +9,7 @@ fun f() {
                 ACTION_UP -> Toast.makeText(it.view.context, "Up!", Toast.LENGTH_SHORT).show()
                 ACTION_DOWN ->
                     Toast.makeText(
-                            it.view.context,
-                            "Down!",
-                            Toast.LENGTH_SHORT,
-                            blablabla,
-                            blablabl,
-                            blabla)
+                        it.view.context, "Down!", Toast.LENGTH_SHORT, blablabla, blablabl, blabla)
                         .show()
             }
         }
