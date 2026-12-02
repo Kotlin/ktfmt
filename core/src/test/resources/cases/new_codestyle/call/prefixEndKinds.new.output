@@ -7,15 +7,13 @@ fun f() {
         bbbbbbbb,
         cccccccc,
         dddddddd,
-    )!!
-        .bar()
+    )!!.bar()
     Foo?.make(
         aaaaaaaa,
         bbbbbbbb,
         cccccccc,
         dddddddd,
-    )
-        ?.bar()
+    )?.bar()
 
     // array access ending the prefix
     this.items[
@@ -23,20 +21,17 @@ fun f() {
         bbbbbbbb,
         cccccccc,
         dddddddd,
-    ]
-        .bar()
+    ].bar()
 
     // block-like lambda ending the prefix
     Foo.make {
         a()
         b()
-    }
-        .barrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr()
+    }.barrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr()
     Foo.make {
         a()
         b()
-    }
-        .bar()
+    }.bar()
         .baz()
 
     // property and type arguments
@@ -45,15 +40,13 @@ fun f() {
         bbbbbbbb,
         cccccccc,
         dddddddd,
-    )
-        .bar
+    ).bar
         .baz()
     Foo.make<Int, String>(
         aaaaaaaa,
         bbbbbbbb,
         cccccccc,
-    )
-        .bar()
+    ).bar()
 
     // long selector arguments after the hugged prefix
     Foo.make(
@@ -61,11 +54,10 @@ fun f() {
         bbbbbbbb,
         cccccccc,
         dddddddd,
+    ).barrrrrrrrrrrrrrrrrrrrrrrrr(
+        xxxxxxxxxx,
+        yyyyyyyyyyy,
     )
-        .barrrrrrrrrrrrrrrrrrrrrrrrr(
-            xxxxxxxxxx,
-            yyyyyyyyyyy,
-        )
 
     // trailing lambda after the prefix
     Foo.make(
@@ -73,28 +65,24 @@ fun f() {
         bbbbbbbb,
         cccccccc,
         dddddddd,
-    )
-        .apply { x() }
+    ).apply { x() }
 
     // nested chain argument, elvis and return
     Foo.make(
         Bar.make(aaaaaaaa, bbbbbbbb, cccccccc)
             .baz(),
-    )
-        .qux()
+    ).qux()
     val x = y
         ?: Foo.make(
             aaaaaaaa,
             bbbbbbbb,
             cccccccc,
             ddd,
-        )
-            .bar()
+        ).bar()
     return Foo.make(
         aaaaaaaa,
         bbbbbbbb,
         cccccccc,
         dddd,
-    )
-        .bar()
+    ).bar()
 }
