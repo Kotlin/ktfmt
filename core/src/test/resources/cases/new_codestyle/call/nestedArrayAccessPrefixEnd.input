@@ -1,0 +1,6 @@
+// MAX_WIDTH 50
+// TRAILING_COMMA_STRATEGY COMPLETE
+
+fun f(values: Array<Array<Int>>) {
+    values[0][1,].gamma(aaaaaaaa, bbbbbbbb, cccccccc).delta()
+}

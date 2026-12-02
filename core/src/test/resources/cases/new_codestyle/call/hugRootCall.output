@@ -1,0 +1,48 @@
+// MAX_WIDTH 50
+
+fun f() {
+  // arguments break: the selector is hugged to
+  // `)`
+  foo(
+          aaaaaaaa,
+          bbbbbbbb,
+          cccccccc,
+          dddddddd,
+          eeeeeeee,
+      )
+      .bar()
+  Foo.make(
+          aaaaaaaa,
+          bbbbbbbb,
+          cccccccc,
+          dddddddd,
+          eeeeeeee,
+      )
+      .bar()
+  foo(
+          aaaaaaaa,
+          bbbbbbbb,
+          cccccccc,
+          dddddddd,
+          eeeeeeee,
+      )
+      .bar()
+
+  // arguments fit, the chain doesn't: regular
+  // chain layout
+  foo(aaaaaaaa, bbbbbbbb)
+      .barrrrrrrrrrrrrrrrrrrrrrr()
+  Foo.make(aaaaaaaa, bbbbbbbb)
+      .barrrrrrrrrrrrrrrrrrr()
+
+  // longer chains are not hugged
+  foo(
+          aaaaaaaa,
+          bbbbbbbb,
+          cccccccc,
+          dddddddd,
+          eeeeeeee,
+      )
+      .bar()
+      .baz()
+}
