@@ -129,6 +129,14 @@ internal class KotlinLangCallFormatterImpl : CallFormatterImpl() {
      *    .bar()
      *    .baz()
      * ```
+     *
+     * Inside the grouped chain prefix ([GroupInfo.isInPrefix]) the flag is reset at every part, so
+     * the selector following the prefix is hugged when the part right before it is block-like:
+     * ```
+     * Foo.make(
+     *    10,
+     * ).bar()
+     * ```
      */
     var selectorBreaksEnabled = false
 
@@ -145,7 +153,9 @@ internal class KotlinLangCallFormatterImpl : CallFormatterImpl() {
     for (group in groupingInfos) {
       val expression = group.expression
       emitSelectorBreak(group, selectorBreaksEnabled, layout)
-      if (!expression.isBlockLikeChainPart) {
+      if (group.isInPrefix) {
+        selectorBreaksEnabled = !expression.isBlockLikeChainPart
+      } else if (!expression.isBlockLikeChainPart) {
         selectorBreaksEnabled = true
       }
 

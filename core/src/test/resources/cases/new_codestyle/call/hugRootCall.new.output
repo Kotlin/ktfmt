@@ -15,8 +15,7 @@ fun f() {
         cccccccc,
         dddddddd,
         eeeeeeee,
-    )
-        .bar()
+    ).bar()
     foo(
         aaaaaaaa,
         bbbbbbbb,

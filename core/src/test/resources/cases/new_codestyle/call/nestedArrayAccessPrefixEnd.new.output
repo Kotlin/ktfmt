@@ -4,7 +4,6 @@
 fun f(values: Array<Array<Int>>) {
     values[0][
         1,
-    ]
-        .gamma(aaaaaaaa, bbbbbbbb, cccccccc)
+    ].gamma(aaaaaaaa, bbbbbbbb, cccccccc)
         .delta()
 }

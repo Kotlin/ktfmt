@@ -19,6 +19,8 @@ import org.jetbrains.kotlin.psi.KtThisExpression
  * @property [isTrailingLambda] is true if this expression is the only lambda in the chain, and it
  *   is the last part of the chain
  * @property [isLast] is true if this expression is the last part of the chain
+ * @property [isInPrefix] is true if this expression belongs to the grouped chain prefix (the chain
+ *   root, the parts grouped with it, and the array accesses and postfixes attached to them)
  */
 internal data class GroupInfo(
     val expression: KtExpression,
@@ -26,6 +28,7 @@ internal data class GroupInfo(
     var closingGroups: Int = 0,
     var isTrailingLambda: Boolean = false,
     var isLast: Boolean = false,
+    var isInPrefix: Boolean = false,
 )
 
 internal fun KtExpression.computeGroups(continuationIndent: Indentation.Const): List<GroupInfo> {
@@ -100,6 +103,7 @@ internal fun computeGroupingInfo(
         group(lastAnchor, index)
       }
     }
+    groupingInfos[index].isInPrefix = inPrefix
   }
   return groupingInfos
 }

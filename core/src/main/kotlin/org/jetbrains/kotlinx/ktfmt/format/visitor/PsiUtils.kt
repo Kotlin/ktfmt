@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.com.intellij.psi.PsiWhiteSpace
 import org.jetbrains.kotlin.com.intellij.psi.util.PsiTreeUtil
 import org.jetbrains.kotlin.lexer.KtSingleValueToken
+import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtAnnotatedExpression
 import org.jetbrains.kotlin.psi.KtAnnotation
 import org.jetbrains.kotlin.psi.KtAnnotationEntry
@@ -427,6 +428,8 @@ internal val KtExpression?.isBlockLikeChainPart: Boolean
         is KtLambdaExpression -> isBlockLikeChainPart
         is KtArrayAccessExpression -> isBlockLikeChainPart
         is KtQualifiedExpression -> selectorExpression.isBlockLikeChainPart
+        is KtPostfixExpression if operationToken == KtTokens.EXCLEXCL ->
+            baseExpression.isBlockLikeChainPart
         is KtWhenExpression -> true
         else -> false
       }
