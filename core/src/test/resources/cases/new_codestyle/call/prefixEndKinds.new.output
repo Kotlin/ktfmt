@@ -1,0 +1,100 @@
+// MAX_WIDTH 50
+
+fun f() {
+    // postfix vs safe call after the prefix
+    Foo.make(
+        aaaaaaaa,
+        bbbbbbbb,
+        cccccccc,
+        dddddddd,
+    )!!
+        .bar()
+    Foo?.make(
+        aaaaaaaa,
+        bbbbbbbb,
+        cccccccc,
+        dddddddd,
+    )
+        ?.bar()
+
+    // array access ending the prefix
+    this.items[
+        aaaaaaaa,
+        bbbbbbbb,
+        cccccccc,
+        dddddddd,
+    ]
+        .bar()
+
+    // block-like lambda ending the prefix
+    Foo.make {
+        a()
+        b()
+    }
+        .barrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr()
+    Foo.make {
+        a()
+        b()
+    }
+        .bar()
+        .baz()
+
+    // property and type arguments
+    Foo.make(
+        aaaaaaaa,
+        bbbbbbbb,
+        cccccccc,
+        dddddddd,
+    )
+        .bar
+        .baz()
+    Foo.make<Int, String>(
+        aaaaaaaa,
+        bbbbbbbb,
+        cccccccc,
+    )
+        .bar()
+
+    // long selector arguments after the hugged prefix
+    Foo.make(
+        aaaaaaaa,
+        bbbbbbbb,
+        cccccccc,
+        dddddddd,
+    )
+        .barrrrrrrrrrrrrrrrrrrrrrrrr(
+            xxxxxxxxxx,
+            yyyyyyyyyyy,
+        )
+
+    // trailing lambda after the prefix
+    Foo.make(
+        aaaaaaaa,
+        bbbbbbbb,
+        cccccccc,
+        dddddddd,
+    )
+        .apply { x() }
+
+    // nested chain argument, elvis and return
+    Foo.make(
+        Bar.make(aaaaaaaa, bbbbbbbb, cccccccc)
+            .baz(),
+    )
+        .qux()
+    val x = y
+        ?: Foo.make(
+            aaaaaaaa,
+            bbbbbbbb,
+            cccccccc,
+            ddd,
+        )
+            .bar()
+    return Foo.make(
+        aaaaaaaa,
+        bbbbbbbb,
+        cccccccc,
+        dddd,
+    )
+        .bar()
+}
