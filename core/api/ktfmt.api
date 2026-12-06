@@ -797,7 +797,7 @@ public final class org/jetbrains/kotlinx/ktfmt/kdoc/UtilitiesKt {
 }
 
 public final class org/jetbrains/kotlinx/ktfmt/util/CompatibilityUtilsKt {
-	public static final fun getCONTEXT_PARAMETER_LIST ()Lorg/jetbrains/kotlin/psi/stubs/elements/KtPlaceHolderStubElementType;
+	public static final fun getCONTEXT_PARAMETER_LIST ()Lorg/jetbrains/kotlin/com/intellij/psi/tree/IElementType;
 	public static final fun getOwnValOrVarKeywordText (Lorg/jetbrains/kotlin/psi/KtDestructuringDeclarationEntry;)Ljava/lang/String;
 	public static final fun listToVisit (Lorg/jetbrains/kotlin/psi/KtContextReceiverList;)Ljava/util/List;
 }

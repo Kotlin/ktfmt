@@ -16,7 +16,7 @@
 
 package org.jetbrains.kotlinx.ktfmt.format
 
-import org.jetbrains.kotlin.K1Deprecation
+import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.cli.common.messages.MessageRenderer.PLAIN_RELATIVE_PATHS
 import org.jetbrains.kotlin.cli.common.messages.PrintingMessageCollector
 import org.jetbrains.kotlin.cli.create
@@ -27,7 +27,6 @@ import org.jetbrains.kotlin.com.intellij.openapi.util.text.StringUtil
 import org.jetbrains.kotlin.com.intellij.psi.PsiErrorElement
 import org.jetbrains.kotlin.com.intellij.psi.PsiManager
 import org.jetbrains.kotlin.com.intellij.testFramework.LightVirtualFile
-import org.jetbrains.kotlin.config.CommonConfigurationKeys
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.psi.KtFile
@@ -46,21 +45,19 @@ object Parser {
    * from [KotlinCoreEnvironment.createForProduction]:
    * https://github.com/JetBrains/kotlin/blob/master/compiler/cli/src/org/jetbrains/kotlin/cli/jvm/compiler/KotlinCoreEnvironment.kt#L544
    *
-   * In the future release the [K1Deprecation] annotation is replaced by a new
-   * `CoreEnvironmentDeprecation` annotation that is not part of the K1 deprecation process.
-   * Therefore, we can rely on it until we migrate to the KMP parser or come up with a better
-   * solution. https://github.com/JetBrains/kotlin/commit/3d92fa98294055ba43e294d6e320630e18697c6e
+   * [CoreEnvironmentDeprecation] is separate from K1 deprecation, so we can rely on it until we
+   * migrate to the KMP parser or come up with a better solution.
+   * https://github.com/JetBrains/kotlin/commit/3d92fa98294055ba43e294d6e320630e18697c6e
    */
   val env: KotlinCoreEnvironment by lazy {
     // To hide annoying warning on Windows
     System.setProperty("idea.use.native.fs.for.win", "false")
     val disposable = Disposer.newDisposable()
-    val configuration = CompilerConfiguration.create()
-    configuration.put(
-        CommonConfigurationKeys.MESSAGE_COLLECTOR_KEY,
-        PrintingMessageCollector(System.err, PLAIN_RELATIVE_PATHS, false),
-    )
-    @OptIn(K1Deprecation::class)
+    val configuration =
+        CompilerConfiguration.create(
+            messageCollector = PrintingMessageCollector(System.err, PLAIN_RELATIVE_PATHS, false),
+        )
+    @OptIn(CoreEnvironmentDeprecation::class)
     KotlinCoreEnvironment.createForProduction(
         disposable,
         configuration,

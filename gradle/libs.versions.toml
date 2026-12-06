@@ -1,6 +1,6 @@
 [versions]
 java = "21"
-kotlin = "2.4.10"
+kotlin = "2.5.0"
 com-google-googlejavaformat-google-java-format = "2.0.0"
 com-google-guava-guava = "33.5.0-jre"
 org-ec4j-core = "1.2.0"
