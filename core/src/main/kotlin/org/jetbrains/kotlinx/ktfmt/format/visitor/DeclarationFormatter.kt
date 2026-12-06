@@ -548,7 +548,7 @@ internal open class DeclarationFormatterImpl : DeclarationFormatter {
                     parameterList = component.parameterList,
                     typeConstraintList = null,
                     bodyExpression = component.bodyBlockExpression ?: component.bodyExpression,
-                    typeOrDelegationCall = component.returnTypeReference,
+                    typeOrDelegationCall = component.typeReference,
                 )
               }
             }
@@ -701,7 +701,7 @@ internal open class DeclarationFormatterImpl : DeclarationFormatter {
     builder.block {
       builder.block { builder.token(backingField.namePlaceholder.text) }
 
-      val type = backingField.returnTypeReference
+      val type = backingField.typeReference
       if (type != null) {
         builder.block(expressionBreakIndent) {
           builder.token(":")

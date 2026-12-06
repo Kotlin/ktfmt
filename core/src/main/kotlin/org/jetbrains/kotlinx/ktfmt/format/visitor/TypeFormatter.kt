@@ -2,6 +2,7 @@ package org.jetbrains.kotlinx.ktfmt.format.visitor
 
 import com.google.googlejavaformat.Doc
 import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.psi.KtContextReceiverList
 import org.jetbrains.kotlin.psi.KtDynamicType
 import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtFunctionType
@@ -17,6 +18,7 @@ import org.jetbrains.kotlin.psi.KtTypeProjection
 import org.jetbrains.kotlin.psi.KtTypeReference
 import org.jetbrains.kotlin.psi.KtUserType
 import org.jetbrains.kotlin.psi.psiUtil.children
+import org.jetbrains.kotlinx.ktfmt.util.CONTEXT_PARAMETER_LIST
 
 /** Formatter that handles formatting of all type-related elements. */
 interface TypeFormatter {
@@ -150,7 +152,8 @@ internal class TypeFormatterImpl : TypeFormatter {
   override fun formatFunctionType(type: KtFunctionType) {
     builder.sync(type)
 
-    type.contextReceiverList?.let { functionTypeContextReceiverList ->
+    (type.getStubOrPsiChild(CONTEXT_PARAMETER_LIST) as? KtContextReceiverList)?.let {
+        functionTypeContextReceiverList ->
       formatContextReceiverList(functionTypeContextReceiverList)
       builder.space()
     }
