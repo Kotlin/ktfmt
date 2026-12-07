@@ -18,8 +18,7 @@ val commentBeforeLambda = // comment
       first()
     }
 
-val commentAndScoping =
-/* comment */ run {
+val commentAndScoping = /* comment */ run {
   first()
 }
 

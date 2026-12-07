@@ -1,0 +1,10 @@
+// https://github.com/Kotlin/ktfmt/issues/253
+// PRESERVE_LAMBDA_BREAKS true
+
+// Written on one line: stays on one line on the continuation line.
+val EMPTY_VERY_VERY_LONG_CUSTOM_INTERFACE: VeryVeryLongCustomInterface = VeryVeryLongCustomInterface { EndResult }
+
+// Written with a break in the lambda body: the break is preserved.
+val EMPTY_VERY_VERY_LONG_CUSTOM_INTERFACE: VeryVeryLongCustomInterface = VeryVeryLongCustomInterface {
+  EndResult
+}

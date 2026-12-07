@@ -392,7 +392,7 @@ internal open class CallFormatterImpl : CallFormatter {
     val root = parts[0]
     val forceBreakBeforeChain = root.isMultilineScopingFunction
 
-    formatLambdaOrScopingFunction(root, emitLeadingBreak = emitLeadingBreak)
+    emitLambdaOrScopingFunction(root, emitLeadingBreak = emitLeadingBreak, isolateLambda = false)
 
     // The break before each selector must stay outside the block below, at the same level as
     // the lambda, so that it is taken exactly when the lambda breaks. Inside the block it
@@ -423,6 +423,27 @@ internal open class CallFormatterImpl : CallFormatter {
 
   context(_: FormatterStateHolder)
   override fun formatLambdaOrScopingFunction(expr: PsiElement?, emitLeadingBreak: Boolean) {
+    val scopingLambda = expr.scopingLambda ?: throw AssertionError(expr)
+    // Hug the line before the expression (e.g. `val x =`) if everything up to the lambda's header
+    // (`run {` or `run { x ->`) fits on it, so the body can span multiple lines below. Otherwise,
+    // break before the expression and lay it out as a regular block: the lambda is then measured
+    // on its own, so `Foo { bar }` stays on one line if it fits on the continuation line (#253).
+    builder.huggableBlock(hugPoint(scopingLambda.lambdaExpression)) {
+      emitLambdaOrScopingFunction(expr, emitLeadingBreak, isolateLambda = true)
+    }
+  }
+
+  /**
+   * @param isolateLambda whether to put the lambda in its own level, so that its breaks are decided
+   *   independently of the break before the expression. Chains need the lambda's breaks on the same
+   *   level as their selector breaks (see [formatChainedScopingFunction]), so they pass `false`.
+   */
+  context(_: FormatterStateHolder)
+  private fun emitLambdaOrScopingFunction(
+      expr: PsiElement?,
+      emitLeadingBreak: Boolean,
+      isolateLambda: Boolean,
+  ) {
     val breakToExpr = BreakTag()
     val breakSpace = if (emitLeadingBreak) " " else ""
     builder.breakOp(
@@ -444,7 +465,9 @@ internal open class CallFormatterImpl : CallFormatter {
     scopingLambda.labeledExpression?.let {
       format(it.labelQualifier)
     }
-    formatLambdaExpression(scopingLambda.lambdaExpression, breakToExpr)
+    builder.block(isEnabled = isolateLambda) {
+      formatLambdaExpression(scopingLambda.lambdaExpression, breakToExpr)
+    }
   }
 
   context(_: FormatterStateHolder)
