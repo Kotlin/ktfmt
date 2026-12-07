@@ -1,0 +1,23 @@
+// https://github.com/Kotlin/ktfmt/issues/253
+// PRESERVE_LAMBDA_BREAKS false
+
+// Doesn't fit after `=`, but fits on the continuation line: stays on one line.
+val EMPTY_VERY_VERY_LONG_CUSTOM_INTERFACE: VeryVeryLongCustomInterface = VeryVeryLongCustomInterface { EndResult }
+
+// Same, starting from the output of older versions.
+val EMPTY_VERY_VERY_LONG_CUSTOM_INTERFACE: VeryVeryLongCustomInterface =
+    VeryVeryLongCustomInterface {
+  EndResult
+}
+
+// Doesn't fit on the continuation line either: the lambda breaks.
+val EMPTY_VERY_VERY_LONG_CUSTOM_INTERFACE: VeryVeryLongCustomInterface = VeryVeryLongCustomInterface { endResultWithAVeryLongName(argumentOne, argumentTwo, argumentThree, four) }
+
+// The header fits after `=`: the lambda keeps hugging the declaration.
+val shortName: VeryVeryLongCustomInterface = VeryVeryLongCustomInterface { endResultWithAVeryLongName(argumentOne) }
+
+// Lambda with parameters.
+val EMPTY_VERY_VERY_LONG_CUSTOM_INTERFACE: VeryVeryLongCustomInterfaceWithParams = VeryVeryLongCustomInterface { a, b -> a + b }
+
+// Expression body.
+fun createVeryVeryLongCustomInterfaceInstance(): VeryVeryLongCustomInterface = VeryVeryLongCustomInterface { EndResult }
