@@ -85,6 +85,14 @@
       "type": "kotlinx.coroutines.channels.BufferedChannel"
     },
     {
+      "type": "kotlinx.coroutines.flow.StateFlowImpl",
+      "fields": [
+        {
+          "name": "_state$volatile"
+        }
+      ]
+    },
+    {
       "type": "kotlinx.coroutines.internal.AtomicOp"
     },
     {
@@ -155,6 +163,37 @@
       "type": "org.jetbrains.kotlin.cli.common.CompilerSystemProperties"
     },
     {
+      "type": "org.jetbrains.kotlin.com.intellij.AbstractBundle",
+      "methods": [
+        {
+          "name": "getLazyMessage",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.Object[]"
+          ]
+        },
+        {
+          "name": "getMessage",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.Object[]"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.DynamicBundle",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Class",
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
       "type": "org.jetbrains.kotlin.com.intellij.codeInsight.ContainerProvider"
     },
     {
@@ -164,11 +203,58 @@
       "type": "org.jetbrains.kotlin.com.intellij.codeInsight.multiverse.MultiverseEnabler"
     },
     {
+      "type": "org.jetbrains.kotlin.com.intellij.concurrency.VarHandleWrapperImpl",
+      "methods": [
+        {
+          "name": "useVarHandlesInConcurrentCollections",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.java.syntax.JavaSyntaxBundle"
+    },
+    {
       "type": "org.jetbrains.kotlin.com.intellij.openapi.application.impl.ModalityStateEx",
       "methods": [
         {
           "name": "<init>",
           "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.openapi.editor.event.DocumentListener[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.openapi.editor.impl.IntervalTreeImpl$IntervalNode",
+      "fields": [
+        {
+          "name": "cachedDeltaUpToRoot"
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.openapi.editor.impl.LockFreeCOWSortedArray",
+      "fields": [
+        {
+          "name": "array"
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.openapi.editor.impl.RedBlackTree",
+      "fields": [
+        {
+          "name": "modCount"
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.openapi.editor.impl.RedBlackTree$Node",
+      "fields": [
+        {
+          "name": "myFlags"
         }
       ]
     },
@@ -222,6 +308,14 @@
       ]
     },
     {
+      "type": "org.jetbrains.kotlin.com.intellij.openapi.util.UserDataHolderBase",
+      "fields": [
+        {
+          "name": "value"
+        }
+      ]
+    },
+    {
       "type": "org.jetbrains.kotlin.com.intellij.openapi.vfs.PersistentFSConstants",
       "fields": [
         {
@@ -262,6 +356,15 @@
       "type": "org.jetbrains.kotlin.com.intellij.psi.compiled.ClassFileDecompilers$Decompiler"
     },
     {
+      "type": "org.jetbrains.kotlin.com.intellij.psi.impl.java.stubs.JavaStubElementTypePsiElementMappingRegistry",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
       "type": "org.jetbrains.kotlin.com.intellij.psi.impl.source.JavaFileElementType",
       "methods": [
         {
@@ -287,7 +390,16 @@
       ]
     },
     {
-      "type": "org.jetbrains.kotlin.com.intellij.util.ConcurrentLongObjectHashMap",
+      "type": "org.jetbrains.kotlin.com.intellij.psi.stubs.StubRegistryExtension"
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.util.KeyedLazyInstanceEP"
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.util.QueryExecutor"
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.util.containers.ConcurrentIntObjectHashMap",
       "fields": [
         {
           "name": "baseCount"
@@ -304,7 +416,46 @@
       ]
     },
     {
-      "type": "org.jetbrains.kotlin.com.intellij.util.ConcurrentLongObjectHashMap$CounterCell",
+      "type": "org.jetbrains.kotlin.com.intellij.util.containers.ConcurrentIntObjectHashMap$Node[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.util.containers.ConcurrentIntObjectHashMap$TreeBin",
+      "fields": [
+        {
+          "name": "lockState"
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.util.containers.ConcurrentLongObjectHashMap",
+      "fields": [
+        {
+          "name": "baseCount"
+        },
+        {
+          "name": "cellsBusy"
+        },
+        {
+          "name": "sizeCtl"
+        },
+        {
+          "name": "transferIndex"
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.util.containers.ConcurrentLongObjectHashMap$Node[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.util.containers.ConcurrentLongObjectHashMap$TreeBin",
+      "fields": [
+        {
+          "name": "lockState"
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.kotlin.com.intellij.util.containers.CounterCell",
       "fields": [
         {
           "name": "value"
@@ -312,10 +463,12 @@
       ]
     },
     {
-      "type": "org.jetbrains.kotlin.com.intellij.util.KeyedLazyInstanceEP"
-    },
-    {
-      "type": "org.jetbrains.kotlin.com.intellij.util.QueryExecutor"
+      "type": "org.jetbrains.kotlin.com.intellij.util.containers.LockFreeCopyOnWriteArrayList",
+      "fields": [
+        {
+          "name": "array"
+        }
+      ]
     },
     {
       "type": "org.jetbrains.kotlin.extensions.CompilerConfigurationExtension"
@@ -1017,6 +1170,9 @@
     },
     {
       "type": "org.jetbrains.kotlin.psi.KtEscapeStringTemplateEntry[]"
+    },
+    {
+      "type": "org.jetbrains.kotlin.psi.KtExpression[]"
     },
     {
       "type": "org.jetbrains.kotlin.psi.KtFileAnnotationList",
@@ -2197,6 +2353,13 @@
             "java.lang.Object",
             "long",
             "int"
+          ]
+        },
+        {
+          "name": "getIntVolatile",
+          "parameterTypes": [
+            "java.lang.Object",
+            "long"
           ]
         },
         {
