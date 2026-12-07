@@ -2,6 +2,7 @@ import org.gradle.crypto.checksum.Checksum
 import org.gradle.kotlin.dsl.register
 import org.jetbrains.kotlinx.ktfmt.NativeImageSmokeTestTask
 import org.jetbrains.kotlinx.ktfmt.Os
+import org.jetbrains.kotlinx.ktfmt.UpdateNativeImageMetadataTask
 import org.jetbrains.kotlinx.ktfmt.currentArch
 import org.jetbrains.kotlinx.ktfmt.currentOs
 import org.jetbrains.kotlinx.ktfmt.ktfmtVersion
@@ -26,8 +27,15 @@ val nativeImageJavacClasspath =
       isCanBeResolved = true
     }
 
+val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 val nativeImageLibs = extensions.getByType<VersionCatalogsExtension>().named("nativeImageLibs")
 val nativeImageDir = layout.projectDirectory.dir("src/main/native-image")
+
+val nativeImageMetadataTestRunner = configurations.dependencyScope("nativeImageMetadataTestRunner")
+val nativeImageMetadataTestRunnerClasspath =
+    configurations.resolvable("nativeImageMetadataTestRunnerClasspath") {
+      extendsFrom(nativeImageMetadataTestRunner.get())
+    }
 
 dependencies {
   nativeImageJavacClasspath(nativeImageLibs.findLibrary("graalvm-nativeimage").get())
@@ -35,6 +43,8 @@ dependencies {
   nativeImageClasspath(nativeImageLibs.findLibrary("jline-terminal-jansi").get())
   nativeImageClasspath(nativeImageLibs.findLibrary("jline-terminal-jna").get())
   nativeImageClasspath(nativeImageLibs.findLibrary("jline-terminal-jni").get())
+  nativeImageMetadataTestRunner(platform(libs.findLibrary("junit-bom").get()))
+  nativeImageMetadataTestRunner(libs.findLibrary("junit-platform-console").get())
 }
 
 val nativeImageSourceSet =
@@ -129,6 +139,38 @@ tasks.register<NativeImageSmokeTestTask>("nativeImageSmokeTest") {
       )
   sources = layout.projectDirectory.dir("src")
   report = layout.buildDirectory.file("reports/native-image/smoke-test.txt")
+}
+
+tasks.register<UpdateNativeImageMetadataTask>("updateNativeImageMetadata") {
+  group = "verification"
+  description =
+      "Regenerates reachability-metadata.json using the GraalVM Native Image tracing agent"
+
+  val testSourceSet = sourceSets.named("test")
+  cliClasspath.from(
+      tasks.named<Jar>("jar").flatMap { it.archiveFile },
+      configurations.getByName("runtimeClasspath"),
+      configurations.getByName("nativeImageClasspath"),
+  )
+  testClasspath.from(
+      testSourceSet.map { it.runtimeClasspath },
+      configurations.getByName("nativeImageClasspath"),
+      nativeImageMetadataTestRunnerClasspath,
+  )
+  testClassesDirs.from(testSourceSet.map { it.output.classesDirs })
+  sources = layout.projectDirectory.dir("src")
+  workingDirectory = layout.projectDirectory
+  stagingDirectory = layout.buildDirectory.dir("native/agent-metadata")
+  graalvmHome =
+      providers
+          .environmentVariable("GRAALVM_HOME")
+          .orElse(providers.environmentVariable("JAVA_HOME"))
+          .orElse(providers.systemProperty("java.home"))
+  mergeWithExisting.convention(false)
+  metadataFile =
+      nativeImageDir.file(
+          "resources/META-INF/native-image/org/jetbrains/kotlinx/ktfmt/reachability-metadata.json",
+      )
 }
 
 graalvmNative {
