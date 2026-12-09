@@ -145,6 +145,19 @@ Consider using [Spotless](https://github.com/diffplug/spotless) with the
 A [pre-commit hook](https://pre-commit.com/hooks.html) is implemented in
 [language-formatters-pre-commit-hooks](https://github.com/macisamuele/language-formatters-pre-commit-hooks)
 
+### Preserving Git blame
+
+When adopting ktfmt or upgrading to a version that changes formatting, put the reformatting in a
+separate commit. Add its full commit hash to `.git-blame-ignore-revs` at the root of your repository,
+one hash per line, and commit the file.
+
+[GitHub uses this file in its blame view](https://docs.github.com/en/repositories/working-with-files/using-files/viewing-and-understanding-files#ignore-commits-in-the-blame-view).
+For command-line Git, run this from the root of your local checkout:
+
+```sh
+git config --local blame.ignoreRevsFile .git-blame-ignore-revs
+```
+
 ## FAQ
 
 ### `ktfmt` vs `ktlint` vs IntelliJ
