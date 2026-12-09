@@ -183,6 +183,24 @@ However, we do offer an alternative style for projects that absolutely cannot ma
 
 Alternatively, the `ktfmt` command-line supports a limited subset of `.editorconfig` properties; see above.
 
+### How do I keep `git blame` useful after adopting or upgrading `ktfmt`?
+
+Reformatting a code base makes `git blame` point at the reformat commit. List that commit's hash in a
+`.git-blame-ignore-revs` file at the repository root, one full hash per line, with `#` comments
+allowed:
+
+```
+# Reformat with ktfmt
+<full commit hash>
+```
+
+GitHub and GitLab read this file by default. Plain `git` and IntelliJ do not, so each developer
+should also run:
+
+```
+git config blame.ignoreRevsFile .git-blame-ignore-revs
+```
+
 ## Developer's Guide
 
 ### Setup
