@@ -32,7 +32,7 @@ interface FileFormatter {
   fun formatImportDirective(directive: KtImportDirective)
 }
 
-internal class FileFormatterImpl : FileFormatter {
+internal open class FileFormatterImpl : FileFormatter {
   context(_: FormatterStateHolder)
   override fun formatKtFile(file: KtFile) {
     formatFile(file)
@@ -132,7 +132,7 @@ internal class FileFormatterImpl : FileFormatter {
     builder.forcedBreak()
   }
 
-  private fun shouldPreserveLineBreak(
+  protected open fun shouldPreserveLineBreak(
       prev: PsiElement?,
       curr: PsiElement,
   ): OpsBuilder.BlankLineWanted =
