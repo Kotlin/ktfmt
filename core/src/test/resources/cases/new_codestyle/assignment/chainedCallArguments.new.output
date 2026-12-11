@@ -9,17 +9,14 @@ fun calls() {
         )
 
     val qualifiedChain =
-        factory
-            .foo(
-                a = 10,
-                b = 20,
-            )
-            .bar()
-
-    val qualifiedChain = factory
-        .foo(
+        factory.foo(
             a = 10,
             b = 20,
         )
-        .bar()
+            .bar()
+
+    val qualifiedChain = factory.foo(
+        a = 10,
+        b = 20,
+    ).bar()
 }
