@@ -7,6 +7,7 @@ import org.jetbrains.kotlinx.ktfmt.format.visitor.kotlinlang.KotlinLangCallForma
 import org.jetbrains.kotlinx.ktfmt.format.visitor.kotlinlang.KotlinLangControlFlowExpressionFormatterImpl
 import org.jetbrains.kotlinx.ktfmt.format.visitor.kotlinlang.KotlinLangDeclarationFormatterImpl
 import org.jetbrains.kotlinx.ktfmt.format.visitor.kotlinlang.KotlinLangExpressionFormatterImpl
+import org.jetbrains.kotlinx.ktfmt.format.visitor.kotlinlang.KotlinLangFileFormatterImpl
 import org.jetbrains.kotlinx.ktfmt.format.visitor.kotlinlang.KotlinLangListFormatterImpl
 
 internal class KotlinLangInputAstVisitor(
@@ -21,5 +22,6 @@ internal class KotlinLangInputAstVisitor(
         controlFlowExpressionFormatter = KotlinLangControlFlowExpressionFormatterImpl(),
         declarationFormatter = KotlinLangDeclarationFormatterImpl(),
         expressionFormatter = KotlinLangExpressionFormatterImpl(),
+        fileFormatter = KotlinLangFileFormatterImpl(),
         listFormatter = KotlinLangListFormatterImpl(),
     )
