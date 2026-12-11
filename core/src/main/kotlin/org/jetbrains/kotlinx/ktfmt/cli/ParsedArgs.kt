@@ -267,6 +267,9 @@ data class ParsedArgs(
               formattingOptions.copy(
                   removeUnusedImports = removeUnusedImports,
                   experimentalEngine = useExperimentalEngine,
+                  maxWidth =
+                      if (useExperimentalEngine) FormattingOptions.DEFAULT_EXPERIMENTAL_MAX_WIDTH
+                      else formattingOptions.maxWidth,
               ),
               dryRun,
               setExitIfChanged,
