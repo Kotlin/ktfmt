@@ -1,0 +1,4 @@
+typealias A = String
+typealias B = Int
+
+typealias C = String
