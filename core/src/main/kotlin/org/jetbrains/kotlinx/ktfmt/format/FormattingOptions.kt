@@ -93,6 +93,8 @@ data class FormattingOptions(
     const val DEFAULT_MAX_WIDTH: Int = 100
     const val DEFAULT_BLOCK_INDENT: Int = 2
     const val DEFAULT_CONTINUATION_INDENT: Int = 4
+
+    internal const val DEFAULT_EXPERIMENTAL_MAX_WIDTH: Int = 120
   }
 
   @Deprecated("Here just for retrocompatibility reasons. Will be removed on 1.0.0")
