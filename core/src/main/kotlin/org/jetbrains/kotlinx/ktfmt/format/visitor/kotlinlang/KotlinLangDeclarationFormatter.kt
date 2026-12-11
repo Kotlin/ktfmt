@@ -44,6 +44,8 @@ import org.jetbrains.kotlinx.ktfmt.format.visitor.token
  * - Uses [KotlinLangExpressionFormatterImpl.formatAssignmentLikeExpression] to format rhs of
  *   destructuring declarations.
  *
+ * - A property's sole getter may stay on the same line as the property when it fits.
+ *
  * - [formatClassOrObject] handles formatting of the supertype lists similar to how
  *   [formatAssignmentLikeExpression] works. General rule: preserve user-defined breaks after the
  *   `:` in the supertype list.
@@ -179,9 +181,16 @@ internal class KotlinLangDeclarationFormatterImpl : DeclarationFormatterImpl() {
     }
         .sortedBy { it.startOffset }
     if (propertyComponents.isNotEmpty()) {
+      val soleGetter = propertyComponents.singleOrNull() as? KtPropertyAccessor
+      val canHugSoleGetter =
+          soleGetter != null && soleGetter.isGetter && soleGetter.modifierList == null
       builder.block(blockIndent) {
         for (component in propertyComponents) {
-          builder.forcedBreak()
+          if (canHugSoleGetter) {
+            builder.breakOp(" ")
+          } else {
+            builder.forcedBreak()
+          }
           // The semicolon must come after the newline, or the output code will not parse.
           builder.guessToken(";")
 
