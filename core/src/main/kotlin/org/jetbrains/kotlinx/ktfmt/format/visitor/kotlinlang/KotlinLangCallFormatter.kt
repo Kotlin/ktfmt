@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.psi.KtLambdaExpression
 import org.jetbrains.kotlin.psi.KtParameterList
 import org.jetbrains.kotlin.psi.KtPostfixExpression
 import org.jetbrains.kotlin.psi.KtQualifiedExpression
+import org.jetbrains.kotlin.psi.KtSimpleNameExpression
 import org.jetbrains.kotlin.psi.KtValueArgument
 import org.jetbrains.kotlin.psi.KtWhenExpression
 import org.jetbrains.kotlinx.ktfmt.format.visitor.CallFormatterImpl
@@ -21,6 +22,7 @@ import org.jetbrains.kotlinx.ktfmt.format.visitor.assignmentBreaks
 import org.jetbrains.kotlinx.ktfmt.format.visitor.block
 import org.jetbrains.kotlinx.ktfmt.format.visitor.breakOp
 import org.jetbrains.kotlinx.ktfmt.format.visitor.builder
+import org.jetbrains.kotlinx.ktfmt.format.visitor.callExpression
 import org.jetbrains.kotlinx.ktfmt.format.visitor.chainParts
 import org.jetbrains.kotlinx.ktfmt.format.visitor.chainRoot
 import org.jetbrains.kotlinx.ktfmt.format.visitor.computeGroups
@@ -28,10 +30,12 @@ import org.jetbrains.kotlinx.ktfmt.format.visitor.expressionBreakIndent
 import org.jetbrains.kotlinx.ktfmt.format.visitor.format
 import org.jetbrains.kotlinx.ktfmt.format.visitor.formatAssignmentLikeExpression
 import org.jetbrains.kotlinx.ktfmt.format.visitor.formatCommaSeparatedList
+import org.jetbrains.kotlinx.ktfmt.format.visitor.hasSourceNewlineInLambdaBody
 import org.jetbrains.kotlinx.ktfmt.format.visitor.hugPoint
 import org.jetbrains.kotlinx.ktfmt.format.visitor.inImport
 import org.jetbrains.kotlinx.ktfmt.format.visitor.isBlockLikeCall
 import org.jetbrains.kotlinx.ktfmt.format.visitor.isBlockLikeChainPart
+import org.jetbrains.kotlinx.ktfmt.format.visitor.markHugPoint
 import org.jetbrains.kotlinx.ktfmt.format.visitor.open
 import org.jetbrains.kotlinx.ktfmt.format.visitor.openHuggable
 import org.jetbrains.kotlinx.ktfmt.format.visitor.options
@@ -114,6 +118,7 @@ internal class KotlinLangCallFormatterImpl : CallFormatterImpl() {
   override fun emitQualifiedExpression(expression: KtExpression) {
     val groupingInfos = expression.computeGroups(expressionBreakIndent)
     val layout = computeChainLayout(expression)
+    val firstSelectorGroup = groupingInfos.firstSelectorGroup()
 
     /**
      * If [ChainLayout.hasAssignmentBreakTag] is true, selector breaks are always enabled.
@@ -152,21 +157,52 @@ internal class KotlinLangCallFormatterImpl : CallFormatterImpl() {
     }
     for (group in groupingInfos) {
       val expression = group.expression
+      val hugFirstSelector = selectorBreaksEnabled && group === firstSelectorGroup
+      if (hugFirstSelector) {
+        // Keep a simple receiver and its first invocation together when their header fits. The hug
+        // point is emitted after the selector name, so arguments can still break.
+        builder.openHuggable(ZERO, layout.chainIndent, hugPoint(expression.callExpression!!))
+      }
       emitSelectorBreak(group, selectorBreaksEnabled, layout)
-      if (group.isInPrefix) {
-        selectorBreaksEnabled = !expression.isBlockLikeChainPart
+      // A hugged first selector behaves like a prefix: a selector after a block-like call hugs it.
+      if (group.isInPrefix || hugFirstSelector) {
+        selectorBreaksEnabled = !expression.isBlockLikeForSelectorBreaks()
       } else if (!expression.isBlockLikeChainPart) {
         selectorBreaksEnabled = true
       }
 
       repeat(group.openingGroups) { builder.open(ZERO) }
-      val deferredCallArguments = emitGroup(group, layout)
+      val deferredCallArguments = emitGroup(group, layout, hugFirstSelector)
       repeat(group.closingGroups) { builder.close() }
 
       deferredCallArguments?.let { emitDeferredCallArguments(it, layout.deferredCallIndent) }
+      if (hugFirstSelector) {
+        builder.close()
+      }
     }
     builder.close()
   }
+
+  /**
+   * Returns the first group that invokes a call directly on a simple-name receiver, e.g.
+   * `receiver.call()`.
+   */
+  private fun List<GroupInfo>.firstSelectorGroup(): GroupInfo? = firstOrNull {
+    val groupExpression = it.expression
+    groupExpression is KtQualifiedExpression &&
+        groupExpression.receiverExpression is KtSimpleNameExpression &&
+        groupExpression.selectorExpression is KtCallExpression
+  }
+
+  /**
+   * A call is also block-like for selector breaks when its preserved lambda is multi-line, even if
+   * the lambda has only one statement.
+   */
+  context(_: FormatterStateHolder)
+  private fun KtExpression.isBlockLikeForSelectorBreaks(): Boolean =
+      isBlockLikeChainPart ||
+          (options.preserveLambdaBreaks &&
+              trailingLambdaExpression?.hasSourceNewlineInLambdaBody == true)
 
   /**
    * Helper class that stores the layout properties of a qualified expression:
@@ -256,7 +292,11 @@ internal class KotlinLangCallFormatterImpl : CallFormatterImpl() {
   }
 
   context(_: FormatterStateHolder)
-  private fun emitGroup(group: GroupInfo, layout: ChainLayout): DeferredCallArguments? {
+  private fun emitGroup(
+      group: GroupInfo,
+      layout: ChainLayout,
+      hugSelector: Boolean,
+  ): DeferredCallArguments? {
     when (val ktExpression = group.expression) {
       is KtQualifiedExpression if ktExpression.selectorExpression is KtCallExpression -> {
         builder.token(ktExpression.operationSign.value)
@@ -264,6 +304,9 @@ internal class KotlinLangCallFormatterImpl : CallFormatterImpl() {
 
         // emit `doIt` from `doIt(1, 2) { it }`
         format(selectorExpression.calleeExpression)
+        if (hugSelector) {
+          markHugPoint(selectorExpression)
+        }
         val isLastPartOrBlockLikeCall =
             group.isLast || !options.manageTrailingCommas && selectorExpression.isBlockLikeCall
         val argsIndentElse =

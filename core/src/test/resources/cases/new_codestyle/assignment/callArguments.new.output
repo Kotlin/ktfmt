@@ -38,13 +38,11 @@ fun f() {
     )
 
     result = consume(
-        items
-            .filter { it.isValid }
+        items.filter { it.isValid }
             .map { it.value },
     )
     result = consume(
-        provider
-            ?.load(alphaValue)
+        provider?.load(alphaValue)
             ?.value,
     )
 
@@ -60,9 +58,9 @@ fun f() {
         },
     )
     result = consume(
-        source = items
-            .filter { it.isValid }
-            .map { it.value },
+        source = items.filter {
+            it.isValid
+        }.map { it.value },
         fallback = betaValue,
     )
     result = outer(

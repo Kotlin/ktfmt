@@ -14,8 +14,7 @@ val withArgsOwnLine =
         handle(event)
     }
 
-val chained = items
-    .filter { it.ok }
+val chained = items.filter { it.ok }
     .map { it.value }
 
 val chainedOwnLine =
