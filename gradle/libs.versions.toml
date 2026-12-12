@@ -19,7 +19,6 @@ guava = { module = "com.google.guava:guava", version.ref = "com-google-guava-gua
 junit-bom = { module = "org.junit:junit-bom", version.ref = "org-junit-junit-bom" }
 junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api" }
 junit-jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine" }
-junit-platform-console = { module = "org.junit.platform:junit-platform-console" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 kotlin-compilerEmbeddable = { module = "org.jetbrains.kotlin:kotlin-compiler-embeddable", version.ref = "kotlin" }
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }

@@ -1,8 +1,10 @@
+import java.util.function.Predicate
 import org.gradle.crypto.checksum.Checksum
 import org.gradle.kotlin.dsl.register
+import org.jetbrains.kotlinx.ktfmt.FilterNativeImageMetadataTask
+import org.jetbrains.kotlinx.ktfmt.GenerateNativeImageAgentFilterTask
 import org.jetbrains.kotlinx.ktfmt.NativeImageSmokeTestTask
 import org.jetbrains.kotlinx.ktfmt.Os
-import org.jetbrains.kotlinx.ktfmt.UpdateNativeImageMetadataTask
 import org.jetbrains.kotlinx.ktfmt.currentArch
 import org.jetbrains.kotlinx.ktfmt.currentOs
 import org.jetbrains.kotlinx.ktfmt.ktfmtVersion
@@ -27,15 +29,8 @@ val nativeImageJavacClasspath =
       isCanBeResolved = true
     }
 
-val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 val nativeImageLibs = extensions.getByType<VersionCatalogsExtension>().named("nativeImageLibs")
 val nativeImageDir = layout.projectDirectory.dir("src/main/native-image")
-
-val nativeImageMetadataTestRunner = configurations.dependencyScope("nativeImageMetadataTestRunner")
-val nativeImageMetadataTestRunnerClasspath =
-    configurations.resolvable("nativeImageMetadataTestRunnerClasspath") {
-      extendsFrom(nativeImageMetadataTestRunner.get())
-    }
 
 dependencies {
   nativeImageJavacClasspath(nativeImageLibs.findLibrary("graalvm-nativeimage").get())
@@ -43,8 +38,6 @@ dependencies {
   nativeImageClasspath(nativeImageLibs.findLibrary("jline-terminal-jansi").get())
   nativeImageClasspath(nativeImageLibs.findLibrary("jline-terminal-jna").get())
   nativeImageClasspath(nativeImageLibs.findLibrary("jline-terminal-jni").get())
-  nativeImageMetadataTestRunner(platform(libs.findLibrary("junit-bom").get()))
-  nativeImageMetadataTestRunner(libs.findLibrary("junit-platform-console").get())
 }
 
 val nativeImageSourceSet =
@@ -141,39 +134,95 @@ tasks.register<NativeImageSmokeTestTask>("nativeImageSmokeTest") {
   report = layout.buildDirectory.file("reports/native-image/smoke-test.txt")
 }
 
-tasks.register<UpdateNativeImageMetadataTask>("updateNativeImageMetadata") {
+val generateNativeImageAgentFilter =
+    tasks.register<GenerateNativeImageAgentFilterTask>("generateNativeImageAgentFilter") {
+      description =
+          "Generates tracing-agent class filter rules for Native Image metadata collection"
+      val testSourceSet = sourceSets.named("test")
+      testClassesDirs.from(testSourceSet.map { it.output.classesDirs })
+      outputFile = layout.buildDirectory.file("native/agent-filters/exclude-tests-filter.json")
+    }
+
+val traceNativeImageCli =
+    tasks.register<JavaExec>("traceNativeImageCli") {
+      group = "verification"
+      description =
+          "Runs the ktfmt CLI under the GraalVM tracing agent to collect reachability metadata"
+      dependsOn(generateNativeImageAgentFilter)
+
+      mainClass = "org.jetbrains.kotlinx.ktfmt.cli.Main"
+      classpath(
+          tasks.named<Jar>("jar").flatMap { it.archiveFile },
+          configurations.named("runtimeClasspath"),
+          configurations.named("nativeImageClasspath"),
+      )
+      workingDir = layout.projectDirectory.asFile
+      inputs.dir(layout.projectDirectory.dir("src")).withPathSensitivity(PathSensitivity.RELATIVE)
+      args("--dry-run", "src")
+    }
+
+val traceNativeImageTests =
+    tasks.register<Test>("traceNativeImageTests") {
+      group = "verification"
+      description =
+          "Runs the ktfmt test suite under the GraalVM tracing agent to collect reachability metadata"
+      dependsOn(generateNativeImageAgentFilter)
+
+      val testSourceSet = sourceSets.named("test")
+      testClassesDirs = files(testSourceSet.map { it.output.classesDirs })
+      classpath =
+          files(
+              testSourceSet.map { it.runtimeClasspath },
+              configurations.named("nativeImageClasspath"),
+          )
+    }
+
+val mergedMetadataDir = layout.buildDirectory.dir("native/agent-merged")
+
+val metadataCopy =
+    tasks.named("metadataCopy") {
+      dependsOn(traceNativeImageCli, traceNativeImageTests)
+    }
+
+tasks.register<FilterNativeImageMetadataTask>("updateNativeImageMetadata") {
   group = "verification"
   description =
       "Regenerates reachability-metadata.json using the GraalVM Native Image tracing agent"
+  dependsOn(metadataCopy)
 
-  val testSourceSet = sourceSets.named("test")
-  cliClasspath.from(
-      tasks.named<Jar>("jar").flatMap { it.archiveFile },
-      configurations.getByName("runtimeClasspath"),
-      configurations.getByName("nativeImageClasspath"),
-  )
-  testClasspath.from(
-      testSourceSet.map { it.runtimeClasspath },
-      configurations.getByName("nativeImageClasspath"),
-      nativeImageMetadataTestRunnerClasspath,
-  )
-  testClassesDirs.from(testSourceSet.map { it.output.classesDirs })
-  sources = layout.projectDirectory.dir("src")
-  workingDirectory = layout.projectDirectory
-  stagingDirectory = layout.buildDirectory.dir("native/agent-metadata")
-  graalvmHome =
-      providers
-          .environmentVariable("GRAALVM_HOME")
-          .orElse(providers.environmentVariable("JAVA_HOME"))
-          .orElse(providers.systemProperty("java.home"))
-  mergeWithExisting.convention(false)
-  metadataFile =
+  mergedMetadataFile = mergedMetadataDir.map { it.file("reachability-metadata.json") }
+  cliMetadataFile =
+      layout.buildDirectory.file(
+          "native/agent-output/traceNativeImageCli/reachability-metadata.json",
+      )
+  outputFile =
       nativeImageDir.file(
           "resources/META-INF/native-image/org/jetbrains/kotlinx/ktfmt/reachability-metadata.json",
       )
 }
 
 graalvmNative {
+  agent {
+    enabled = true
+    defaultMode = "standard"
+    builtinCallerFilter = true
+    builtinHeuristicFilter = true
+    callerFilterFiles.from(generateNativeImageAgentFilter.flatMap { it.outputFile })
+    accessFilterFiles.from(generateNativeImageAgentFilter.flatMap { it.outputFile })
+    tasksToInstrumentPredicate = Predicate { task ->
+      task.name == "traceNativeImageCli" || task.name == "traceNativeImageTests"
+    }
+    metadataCopy {
+      inputTaskNames.addAll("traceNativeImageCli", "traceNativeImageTests")
+      outputDirectories.add(
+          mergedMetadataDir.map {
+            it.asFile.relativeTo(layout.projectDirectory.asFile).invariantSeparatorsPath
+          },
+      )
+      mergeWithExisting = false
+    }
+  }
+
   binaries.named("main") {
     imageName = "ktfmt"
     mainClass = "org.jetbrains.kotlinx.ktfmt.cli.Main"
