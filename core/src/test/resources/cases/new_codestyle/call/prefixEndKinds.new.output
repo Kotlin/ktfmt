@@ -72,13 +72,12 @@ fun f() {
         Bar.make(aaaaaaaa, bbbbbbbb, cccccccc)
             .baz(),
     ).qux()
-    val x = y
-        ?: Foo.make(
-            aaaaaaaa,
-            bbbbbbbb,
-            cccccccc,
-            ddd,
-        ).bar()
+    val x = y ?: Foo.make(
+        aaaaaaaa,
+        bbbbbbbb,
+        cccccccc,
+        ddd,
+    ).bar()
     return Foo.make(
         aaaaaaaa,
         bbbbbbbb,

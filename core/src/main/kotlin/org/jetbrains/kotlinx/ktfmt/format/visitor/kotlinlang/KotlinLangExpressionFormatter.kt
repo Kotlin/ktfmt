@@ -6,6 +6,7 @@ import com.google.googlejavaformat.layout.LayoutBuilder
 import java.util.Optional
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtBinaryExpression
+import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtParenthesizedExpression
 import org.jetbrains.kotlin.psi.KtPostfixExpression
@@ -20,10 +21,13 @@ import org.jetbrains.kotlinx.ktfmt.format.visitor.builder
 import org.jetbrains.kotlinx.ktfmt.format.visitor.expressionBreakIndent
 import org.jetbrains.kotlinx.ktfmt.format.visitor.format
 import org.jetbrains.kotlinx.ktfmt.format.visitor.fullChain
+import org.jetbrains.kotlinx.ktfmt.format.visitor.hasLineBreakingCommentBefore
 import org.jetbrains.kotlinx.ktfmt.format.visitor.huggableBlock
 import org.jetbrains.kotlinx.ktfmt.format.visitor.inAssignment
+import org.jetbrains.kotlinx.ktfmt.format.visitor.isBlockLikeCall
 import org.jetbrains.kotlinx.ktfmt.format.visitor.isPrefixedByLineBreak
 import org.jetbrains.kotlinx.ktfmt.format.visitor.isPrefixedByLineComment
+import org.jetbrains.kotlinx.ktfmt.format.visitor.openHuggable
 import org.jetbrains.kotlinx.ktfmt.format.visitor.sync
 import org.jetbrains.kotlinx.ktfmt.format.visitor.token
 
@@ -48,7 +52,8 @@ import org.jetbrains.kotlinx.ktfmt.format.visitor.token
  * ```
  *
  * Overrides [formatBinaryExpression] to route **all** assignment-like binary expressions through
- * [formatAssignmentLikeExpression].
+ * [formatAssignmentLikeExpression]. Hugs the block-like RHS of the first elvis operator when
+ * possible.
  */
 internal class KotlinLangExpressionFormatterImpl : ExpressionFormatterImpl() {
   context(_: FormatterStateHolder)
@@ -95,6 +100,37 @@ internal class KotlinLangExpressionFormatterImpl : ExpressionFormatterImpl() {
           is KtBinaryExpression -> left.hasCallChainPrefix
           is KtPostfixExpression -> baseExpression.hasCallChainPrefix
           is KtParenthesizedExpression -> expression.hasCallChainPrefix
+          else -> false
+        }
+
+  /**
+   * Keeps the first Elvis operator on the same line as its left operand when the RHS starts with a
+   * block-like call.
+   */
+  context(_: FormatterStateHolder)
+  override fun formatBinaryOperationToken(expression: KtBinaryExpression, isFirst: Boolean) {
+    val canHug =
+        !expression.operationReference.hasLineBreakingCommentBefore &&
+            expression.right.startsWithBlockLikeCall
+
+    if (expression.operationToken == KtTokens.ELVIS && isFirst && canHug) {
+      val hugPoint = LayoutBuilder.newHugPoint()
+      builder.openHuggable(expressionBreakIndent, ZERO, hugPoint)
+      builder.breakOp(Doc.FillMode.UNIFIED, " ", ZERO)
+      builder.token(expression.operationReference.text)
+      builder.hugPoint(hugPoint)
+      builder.space()
+      return
+    }
+    super.formatBinaryOperationToken(expression, isFirst)
+  }
+
+  private val KtExpression?.startsWithBlockLikeCall: Boolean
+    get() =
+        when (this) {
+          is KtCallExpression -> isBlockLikeCall
+          is KtQualifiedExpression ->
+              selectorExpression.isBlockLikeCall || receiverExpression.startsWithBlockLikeCall
           else -> false
         }
 
