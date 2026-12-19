@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.psi.KtImportDirective
 import org.jetbrains.kotlin.psi.KtImportList
 import org.jetbrains.kotlin.psi.KtPackageDirective
 import org.jetbrains.kotlin.psi.KtReferenceExpression
+import org.jetbrains.kotlin.psi.KtValueArgumentName
 import org.jetbrains.kotlin.psi.psiUtil.getChildrenOfType
 
 internal class RedundantImportDetector(val enabled: Boolean) {
@@ -153,6 +154,9 @@ internal class RedundantImportDetector(val enabled: Boolean) {
 
   fun takeReferenceExpression(expression: KtReferenceExpression) {
     if (!enabled) return
+
+    // A named argument's name never refers to an import
+    if (expression.parent is KtValueArgumentName) return
 
     if (!isPackageElement && !isImportElement && expression.children.isEmpty()) {
       usedReferences += expression.text.trim('`')
