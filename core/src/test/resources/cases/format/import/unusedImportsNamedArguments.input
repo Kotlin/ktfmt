@@ -1,0 +1,6 @@
+import com.example.Foo
+import com.example.count
+import com.example.size
+import com.example.width
+
+@Foo(count = 1) fun test() = foo(size = 20, width = width)
