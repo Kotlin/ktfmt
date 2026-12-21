@@ -23,5 +23,4 @@ val rawOwnLine =
 
 val rawWithSelector = """
 alpha
-"""
-    .trimIndent()
+""".trimIndent()

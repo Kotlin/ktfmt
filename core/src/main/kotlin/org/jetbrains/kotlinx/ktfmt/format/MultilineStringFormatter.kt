@@ -31,7 +31,10 @@ private const val TQ = "\"\"\""
  * Adds and removes elements that are not strictly needed in the code, such as semicolons and unused
  * imports.
  */
-class MultilineStringFormatter(val continuationIndentSize: Int) {
+class MultilineStringFormatter(
+    val continuationIndentSize: Int,
+    val newLineAfterString: Boolean = true,
+) {
   internal fun format(file: KtFile): String {
     val code = file.text
     val result = StringBuilder(code)
@@ -82,18 +85,24 @@ class MultilineStringFormatter(val continuationIndentSize: Int) {
       } else {
         multiline.append(indentation)
       }
-      multiline.appendLine(TQ)
 
-      // Preserve any comments between the string and the trim method call
-      for (comment in multilineString.commentsBetweenStringAndTrimCall) {
+      val comments = multilineString.commentsBetweenStringAndTrimCall
+      if (comments.isEmpty() && !newLineAfterString) {
+        multiline.append(TQ)
+      } else {
+        multiline.appendLine(TQ)
+
+        // Preserve any comments between the string and the trim method call
+        for (comment in comments) {
+          multiline.append(indentation)
+          multiline.append(continuationIndentation)
+          multiline.appendLine(comment)
+        }
+
+        // Trim method call
         multiline.append(indentation)
         multiline.append(continuationIndentation)
-        multiline.appendLine(comment)
       }
-
-      // Trim method call
-      multiline.append(indentation)
-      multiline.append(continuationIndentation)
 
       // Now replace the original multiline string with the newly formatted one
       result.replace(
