@@ -1,0 +1,26 @@
+val shell =
+    """
+    echo $1
+    cost: 5$
+    """
+        .trimIndent()
+
+val regex =
+    """
+    ^[a-z]+$
+    (\d+)$ end
+    """
+        .trimIndent()
+
+val dollarString =
+    $$"""
+    price: $5
+    just $$ here
+    """
+        .trimIndent()
+
+val templateStaysUntouched =
+    """
+hello $name
+"""
+        .trimIndent()

@@ -38,7 +38,7 @@ class MultilineStringFormatterTest {
     ) {
       assertTrue(usesTrimMargin)
       assertEquals("|", indentationSuffix)
-      assertFalse(isDollarString)
+      assertEquals("$", interpolationPrefix)
       assertEquals(0, indentCount)
       assertEquals(5, lines.size)
       assertEquals(
@@ -70,7 +70,7 @@ class MultilineStringFormatterTest {
     ) {
       assertFalse(usesTrimMargin)
       assertEquals("", indentationSuffix)
-      assertTrue(isDollarString)
+      assertEquals("$$", interpolationPrefix)
       assertEquals(2, indentCount)
       assertEquals(4, lines.size)
       assertEquals(
@@ -116,7 +116,7 @@ class MultilineStringFormatterTest {
                 "    line2",
                 "    $TQ.trimIndent()",
             )
-            .hasTemplateExpression(),
+            .hasInterpolation,
     )
 
     // dollar string without dollar template expression
@@ -127,7 +127,7 @@ class MultilineStringFormatterTest {
                 "    line2",
                 "    $TQ.trimIndent()",
             )
-            .hasTemplateExpression(),
+            .hasInterpolation,
     )
 
     // simple string with template expression
@@ -138,7 +138,7 @@ class MultilineStringFormatterTest {
                 "    line2",
                 "    $TQ.trimIndent()",
             )
-            .hasTemplateExpression(),
+            .hasInterpolation,
     )
 
     // dollar string with template expression
@@ -149,7 +149,7 @@ class MultilineStringFormatterTest {
                 "    line2",
                 "    $TQ.trimIndent()",
             )
-            .hasTemplateExpression(),
+            .hasInterpolation,
     )
 
     // simple string with multiline template expression
@@ -163,7 +163,7 @@ class MultilineStringFormatterTest {
                 "    line2",
                 "    $TQ.trimIndent()",
             )
-            .hasTemplateExpression(),
+            .hasInterpolation,
     )
 
     // dollar string with multiline template expression
@@ -177,7 +177,7 @@ class MultilineStringFormatterTest {
                 "    line2",
                 "    $TQ.trimIndent()",
             )
-            .hasTemplateExpression(),
+            .hasInterpolation,
     )
   }
 
@@ -196,7 +196,7 @@ class MultilineStringFormatterTest {
                 "    |line3",
                 "    $TQ.trimMargin()",
             )
-            .getStringContent(),
+            .stringContent,
     )
 
     assertEquals(
@@ -213,7 +213,7 @@ class MultilineStringFormatterTest {
                 "    line3",
                 "    |$TQ.trimMargin()",
             )
-            .getStringContent(),
+            .stringContent,
     )
   }
 
@@ -234,7 +234,7 @@ class MultilineStringFormatterTest {
                 "",
                 "    $TQ.trimIndent()",
             )
-            .getStringContent(),
+            .stringContent,
     )
 
     assertEquals(
@@ -253,7 +253,7 @@ class MultilineStringFormatterTest {
                 "    $TQ",
                 "    .trimIndent()",
             )
-            .getStringContent(),
+            .stringContent,
     )
   }
 
@@ -272,7 +272,7 @@ class MultilineStringFormatterTest {
                 "    $TQ",
                 "        .trimMargin()",
             )
-            .getStringContent(),
+            .stringContent,
     )
 
     assertEquals(
@@ -287,7 +287,7 @@ class MultilineStringFormatterTest {
                 "    line2",
                 "    $TQ.trimIndent()",
             )
-            .getStringContent(),
+            .stringContent,
     )
   }
 

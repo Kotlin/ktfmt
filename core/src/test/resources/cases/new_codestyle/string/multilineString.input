@@ -1,0 +1,15 @@
+override fun buildText() =
+            """
+            |
+            |fun bar(x: Any?) {
+            |   var y = x
+            |${(1..size).joinToString("\n") {
+                """
+                |if (x is String) {
+                |   y = x
+                |}
+                |y = 1
+                """.trimMargin()
+            }}
+            |}
+            """.trimMargin()
