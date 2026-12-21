@@ -464,3 +464,22 @@ private val KtExpression?.isLambdaWithMultipleBodyStatements: Boolean
         is KtLabeledExpression -> baseExpression.isLambdaWithMultipleBodyStatements
         else -> false
       }
+
+/**
+ * Whether a comment on its own line directly precedes the operator of this qualified expression:
+ * ```
+ * foo
+ *     // comment
+ *     .bar()
+ * ```
+ *
+ * Trailing comments (`foo // comment`) don't count: they are attached to the previous token.
+ */
+internal val KtExpression.hasOwnLineCommentBeforeSelector: Boolean
+  get() {
+    if (this !is KtQualifiedExpression) return false
+    val comment =
+        operationTokenNode.psi.getPrevSiblingIgnoringWhiteSpace<PsiComment>() ?: return false
+    val beforeComment = comment.prevSibling
+    return beforeComment is PsiWhiteSpace && beforeComment.textContains('\n')
+  }

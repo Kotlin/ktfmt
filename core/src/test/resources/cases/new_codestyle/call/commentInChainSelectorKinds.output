@@ -1,0 +1,36 @@
+fun f() {
+  val property =
+      foo.bar()
+          // comment before property
+          .baz
+
+  val safeCall =
+      foo?.bar()
+          // comment before safe call
+          ?.baz()
+
+  val firstSelector =
+      foo
+          // comment before first selector
+          .bar()
+
+  foo
+      // comment before first selector, no assignment
+      .bar()
+      .baz()
+
+  foo.bar()
+      // first
+      // second
+      .baz()
+
+  foo.bar()
+      // comment before scoping function
+      ?.let { it.doSomething() }
+
+  someObject.someProperty =
+      foo
+          // comment in assigned chain
+          .bar()
+          .baz()
+}
