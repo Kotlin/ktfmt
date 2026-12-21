@@ -2,22 +2,19 @@ val shell =
     """
     echo $1
     cost: 5$
-    """
-        .trimIndent()
+    """.trimIndent()
 
 val regex =
     """
     ^[a-z]+$
     (\d+)$ end
-    """
-        .trimIndent()
+    """.trimIndent()
 
 val dollarString =
     $$"""
     price: $5
     just $$ here
-    """
-        .trimIndent()
+    """.trimIndent()
 
 val templateStaysUntouched =
     """

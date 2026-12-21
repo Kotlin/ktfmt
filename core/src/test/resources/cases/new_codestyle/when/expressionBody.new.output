@@ -18,8 +18,7 @@ fun f(x: Int): Any {
         6 -> """
         multiline
         string
-        """
-            .trimIndent()
+        """.trimIndent()
         7 -> x ?: error("nope")
         8 -> listOf(1, 2, 3).map { it * 2 }.filter { it > 2 }.sum() +
             otherThing(x)
