@@ -1,0 +1,19 @@
+// MAX_WIDTH 60
+
+class ParsedExecution
+internal constructor(
+    val executionName: String?,
+    val outcomes: List<Outcome>,
+    private val lastStartedId: String?,
+    val sawStructuredBlock: Boolean,
+)
+
+class VeryVeryVeryLongClassNameThatDoesNotAllowInternalConstructorToFit
+@Inject
+@Inject2
+internal constructor(
+    val executionName: String?,
+    val outcomes: List<Outcome>,
+    private val lastStartedId: String?,
+    val sawStructuredBlock: Boolean,
+) {}
