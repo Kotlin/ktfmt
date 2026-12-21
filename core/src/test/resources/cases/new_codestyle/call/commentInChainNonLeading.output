@@ -1,0 +1,17 @@
+fun f() {
+  foo.bar() // trailing comment
+      .baz()
+
+  foo.bar() // trailing comment
+      // own-line comment
+      .baz()
+
+  foo.bar()
+      /* block comment */
+      .baz()
+
+  foo.bar()
+      // line comment
+      /* block comment */
+      .baz()
+}

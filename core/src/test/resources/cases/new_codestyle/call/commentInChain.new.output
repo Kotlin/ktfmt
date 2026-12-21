@@ -1,0 +1,19 @@
+fun foo() {
+    withExternalValue(isExternal) {
+        val oldDeclarations = declarations.toSet()
+        proto.declarationList
+            .asSequence()
+            .filterNot { !settings.deserializeTypeAliases && it.declaratorCase == IR_TYPE_ALIAS }
+            .filterNot { isSkippedFakeOverride(it, this) }
+            // On JVM, deserialization may fill bodies of existing declarations, so avoid adding duplicates.
+            .mapNotNullTo(declarations) { declProto ->
+                deserializeDeclaration(declProto, startOffset).takeIf { it !in oldDeclarations }
+            }
+    }
+
+    thisReceiver = deserializeIrValueParameter(
+        proto.thisReceiver,
+        IrParameterKind.DispatchReceiver,
+        startOffset,
+    )
+}
