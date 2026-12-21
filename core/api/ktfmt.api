@@ -240,8 +240,10 @@ public final class org/jetbrains/kotlinx/ktfmt/format/KotlinToken : com/google/g
 }
 
 public final class org/jetbrains/kotlinx/ktfmt/format/MultilineStringFormatter {
-	public fun <init> (I)V
+	public fun <init> (IZ)V
+	public synthetic fun <init> (IZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getContinuationIndentSize ()I
+	public final fun getNewLineAfterString ()Z
 }
 
 public final class org/jetbrains/kotlinx/ktfmt/format/ParseError : java/lang/IllegalArgumentException {

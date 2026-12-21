@@ -4,8 +4,7 @@ val margin1 =
     $1
     $\{
     $}
-    """
-        .trimIndent()
+    """.trimIndent()
 
 val margin2 =
     $$"""
@@ -13,5 +12,4 @@ val margin2 =
     |$$1
     |$$\{
     |$$}
-    |"""
-        .trimMargin()
+    |""".trimMargin()

@@ -1,0 +1,17 @@
+val indent =
+    """
+         example
+          of
+            a
+
+         multiline
+           string
+         """
+
+val margin =
+    """example
+    | of
+  |   a
+     |multiline
+   |  string
+    |"""

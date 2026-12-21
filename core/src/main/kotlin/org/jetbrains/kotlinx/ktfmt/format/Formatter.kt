@@ -98,7 +98,13 @@ object Formatter {
               .transform { dropRedundantElements(it, options) }
               .transform { addRedundantElements(it, options) }
               .let { prettyPrintAndManageTrailingCommas(it, options, lineSeparator = "\n") }
-              .transform { MultilineStringFormatter(options.continuationIndent).format(it) }
+              .transform {
+                MultilineStringFormatter(
+                        options.continuationIndent,
+                        newLineAfterString = !options.useExperimentalEngine,
+                    )
+                    .format(it)
+              }
               .code
         } else {
           val partiallyFormattedCode =
@@ -120,7 +126,13 @@ object Formatter {
               .transform { dropRedundantElements(it, options) }
               .transform { sortedAndDistinctImports(it, trimLeadingWhitespace = true) }
               .transform { addRedundantElements(it, options) }
-              .transform { MultilineStringFormatter(options.continuationIndent).format(it) }
+              .transform {
+                MultilineStringFormatter(
+                        options.continuationIndent,
+                        newLineAfterString = !options.useExperimentalEngine,
+                    )
+                    .format(it)
+              }
               .code
         }
 
