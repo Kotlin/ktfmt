@@ -8,6 +8,7 @@ import org.jetbrains.kotlin.psi.KtDelegatedSuperTypeEntry
 import org.jetbrains.kotlin.psi.KtDestructuringDeclaration
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtModifierList
+import org.jetbrains.kotlin.psi.KtPrimaryConstructor
 import org.jetbrains.kotlin.psi.KtPropertyAccessor
 import org.jetbrains.kotlin.psi.KtPropertyDelegate
 import org.jetbrains.kotlin.psi.KtTypeConstraintList
@@ -30,8 +31,10 @@ import org.jetbrains.kotlinx.ktfmt.format.visitor.formatModifierList
 import org.jetbrains.kotlinx.ktfmt.format.visitor.formatSuperTypeList
 import org.jetbrains.kotlinx.ktfmt.format.visitor.formatTypeConstraintList
 import org.jetbrains.kotlinx.ktfmt.format.visitor.formatTypeParameterList
+import org.jetbrains.kotlinx.ktfmt.format.visitor.hugPoint
 import org.jetbrains.kotlinx.ktfmt.format.visitor.huggableBlock
 import org.jetbrains.kotlinx.ktfmt.format.visitor.isPrefixedByLineBreak
+import org.jetbrains.kotlinx.ktfmt.format.visitor.markHugPoint
 import org.jetbrains.kotlinx.ktfmt.format.visitor.sync
 import org.jetbrains.kotlinx.ktfmt.format.visitor.token
 
@@ -54,51 +57,55 @@ internal class KotlinLangDeclarationFormatterImpl : DeclarationFormatterImpl() {
   context(_: FormatterStateHolder)
   override fun formatClassOrObject(classOrObject: KtClassOrObject) {
     builder.sync(classOrObject)
+    val hugPoint = classOrObject.primaryConstructor?.let { hugPoint(it) }
     builder.block {
       classOrObject.modifierList?.let { formatModifierList(it) }
-      classOrObject.getDeclarationKeyword()?.let { builder.token(it.text) }
+      builder.huggableBlock(hugPoint) {
+        classOrObject.getDeclarationKeyword()?.let { builder.token(it.text) }
 
-      classOrObject.nameIdentifier?.let { name ->
-        builder.space()
-        builder.token(name.text)
-        format(classOrObject.typeParameterList)
-      }
-      format(classOrObject.primaryConstructor)
+        classOrObject.nameIdentifier?.let { name ->
+          builder.space()
+          builder.token(name.text)
+          format(classOrObject.typeParameterList)
+        }
+        format(classOrObject.primaryConstructor)
 
-      var forceBreakBeforeTypeConstraints = false
-      classOrObject.getSuperTypeList()?.let { superTypes ->
-        forceBreakBeforeTypeConstraints =
-            superTypes.entries.lastOrNull() is KtDelegatedSuperTypeEntry
-        builder.space()
-        builder.block {
-          builder.token(":")
-          val hugPoint = if (superTypes.isPrefixedByLineBreak) null else LayoutBuilder.newHugPoint()
-          builder.huggableBlock(hugPoint, ZERO, ZERO) {
-            builder.breakOp(
-                flat = " ",
-                plusIndent = expressionBreakIndent,
-            )
-            builder.block(expressionBreakIndent) {
-              builder.fenceComments()
-              // Only the break after ':' is flattened when hugging. The list's comma breaks
-              // stay in a nested group, and the solver checks that its first rendered line fits.
-              if (hugPoint != null) builder.hugPoint(hugPoint)
-              formatSuperTypeList(superTypes)
+        var forceBreakBeforeTypeConstraints = false
+        classOrObject.getSuperTypeList()?.let { superTypes ->
+          forceBreakBeforeTypeConstraints =
+              superTypes.entries.lastOrNull() is KtDelegatedSuperTypeEntry
+          builder.space()
+          builder.block {
+            builder.token(":")
+            val hugPoint =
+                if (superTypes.isPrefixedByLineBreak) null else LayoutBuilder.newHugPoint()
+            builder.huggableBlock(hugPoint, ZERO, ZERO) {
+              builder.breakOp(
+                  flat = " ",
+                  plusIndent = expressionBreakIndent,
+              )
+              builder.block(expressionBreakIndent) {
+                builder.fenceComments()
+                // Only the break after ':' is flattened when hugging. The list's comma breaks
+                // stay in a nested group, and the solver checks that its first rendered line fits.
+                if (hugPoint != null) builder.hugPoint(hugPoint)
+                formatSuperTypeList(superTypes)
+              }
             }
           }
         }
-      }
 
-      classOrObject.typeConstraintList?.let { typeConstraintList ->
-        if (forceBreakBeforeTypeConstraints) {
-          builder.forcedBreak(expressionBreakIndent)
+        classOrObject.typeConstraintList?.let { typeConstraintList ->
+          if (forceBreakBeforeTypeConstraints) {
+            builder.forcedBreak(expressionBreakIndent)
+          }
+          formatTypeConstraintList(typeConstraintList)
         }
-        formatTypeConstraintList(typeConstraintList)
-      }
 
-      classOrObject.body?.let {
-        builder.space()
-        format(it)
+        classOrObject.body?.let {
+          builder.space()
+          builder.block { format(it) }
+        }
       }
     }
     if (classOrObject.nameIdentifier != null) {
@@ -219,6 +226,27 @@ internal class KotlinLangDeclarationFormatterImpl : DeclarationFormatterImpl() {
     }
 
     builder.guessToken(";")
+  }
+
+  context(_: FormatterStateHolder)
+  override fun formatPrimaryConstructor(constructor: KtPrimaryConstructor) {
+    builder.sync(constructor)
+    if (constructor.hasConstructorKeyword()) {
+      builder.breakOp(Doc.FillMode.UNIFIED, " ", ZERO)
+      markHugPoint(constructor)
+    }
+    emitFunctionDeclaration(
+        contextReceiverList = null,
+        modifierList = constructor.modifierList,
+        keyword = if (constructor.hasConstructorKeyword()) "constructor" else null,
+        typeParameters = null,
+        receiverTypeReference = null,
+        name = null,
+        parameterList = constructor.valueParameterList,
+        typeConstraintList = null,
+        bodyExpression = constructor.bodyExpression,
+        typeOrDelegationCall = null,
+    )
   }
 
   context(_: FormatterStateHolder)
