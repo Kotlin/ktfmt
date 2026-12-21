@@ -1,0 +1,14 @@
+fun f() {
+    foo
+        // comment before first selector
+        .bar(aaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb, cccccccccccccccccccccccc, dddddddddddddddddd, eeeeeeeeeeeeeeeeeeeeeeeeeeeee)
+
+    foo.baz()
+        // comment before later selector
+        .bar(aaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb, cccccccccccccccccccccccc, dddddddddddddddddd, eeeeeeeeeeeeeeeeeeeeeeeeeeeee)
+
+    val assigned = foo
+        // comment in assignment
+        .bar(aaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb, cccccccccccccccccccccccc, dddddddddddddddddd, eeeeeeeeeeeeeeeeeeeeeeeeeeeee)
+        .baz()
+}

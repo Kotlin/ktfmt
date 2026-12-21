@@ -30,6 +30,7 @@ import org.jetbrains.kotlinx.ktfmt.format.visitor.expressionBreakIndent
 import org.jetbrains.kotlinx.ktfmt.format.visitor.format
 import org.jetbrains.kotlinx.ktfmt.format.visitor.formatAssignmentLikeExpression
 import org.jetbrains.kotlinx.ktfmt.format.visitor.formatCommaSeparatedList
+import org.jetbrains.kotlinx.ktfmt.format.visitor.hasOwnLineCommentBeforeSelector
 import org.jetbrains.kotlinx.ktfmt.format.visitor.hasSourceNewlineInLambdaBody
 import org.jetbrains.kotlinx.ktfmt.format.visitor.hugPoint
 import org.jetbrains.kotlinx.ktfmt.format.visitor.inImport
@@ -163,7 +164,10 @@ internal class KotlinLangCallFormatterImpl : CallFormatterImpl() {
         // point is emitted after the selector name, so arguments can still break.
         builder.openHuggable(ZERO, layout.chainIndent, hugPoint(expression.callExpression!!))
       }
-      emitSelectorBreak(group, selectorBreaksEnabled, layout)
+      val commentBeforeSelector = expression.hasOwnLineCommentBeforeSelector
+      if (!commentBeforeSelector) {
+        emitSelectorBreak(group, selectorBreaksEnabled, layout)
+      }
       // A hugged first selector behaves like a prefix: a selector after a block-like call hugs it.
       if (group.isInPrefix || hugFirstSelector) {
         selectorBreaksEnabled = !expression.isBlockLikeForSelectorBreaks()
@@ -172,7 +176,18 @@ internal class KotlinLangCallFormatterImpl : CallFormatterImpl() {
       }
 
       repeat(group.openingGroups) { builder.open(ZERO) }
-      val deferredCallArguments = emitGroup(group, layout, hugFirstSelector)
+      var deferredCallArguments: DeferredCallArguments? = null
+      // comments before selector break the indent handling if they happen outside of blocks
+      // therefore we have to manually wrap them in blocks
+      builder.block(
+          if (layout.hasAssignmentBreakTag) ZERO else expressionBreakIndent,
+          isEnabled = commentBeforeSelector,
+      ) {
+        if (commentBeforeSelector) {
+          builder.breakOp(Doc.FillMode.UNIFIED, "", ZERO, Optional.of(layout.selectorBreakTag))
+        }
+        deferredCallArguments = emitGroup(group, layout, hugFirstSelector)
+      }
       repeat(group.closingGroups) { builder.close() }
 
       deferredCallArguments?.let { emitDeferredCallArguments(it, layout.deferredCallIndent) }
