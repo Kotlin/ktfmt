@@ -1,0 +1,13 @@
+fun `Current ABI version less or equal to the latest stable LV`() {
+  (
+      val abiVersionMajor: Int = major,
+      val abiVersionMinor: Int = minor,
+      val abiVersionPatch: Int = patch) =
+      KotlinAbiVersion.CURRENT
+
+  (
+      val abiVersionMajor: Int = major,
+      val abiVersionMinor: Int = minor,
+      val abiVersionPatch: Int = patch,
+  ) = KotlinAbiVersion.CURRENT
+}

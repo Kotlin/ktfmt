@@ -245,7 +245,8 @@ internal class KotlinLangDeclarationFormatterImpl : DeclarationFormatterImpl() {
           forceMultiline = hasTrailingComma,
           prefix = openingDelimiter,
           postfix = closingDelimiter,
-          breakBeforePostfix = false,
+          breakBeforePostfix = true,
+          breakAfterPrefix = true,
       )
     }
     val initializer = destructuringDeclaration.initializer
