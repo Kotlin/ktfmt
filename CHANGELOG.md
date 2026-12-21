@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/).
 - KDoc: don't allow a line break right after a tag at the start of the line (https://github.com/Kotlin/ktfmt/issues/711)
 - When a scoping function call such as `Interface { result }` doesn't fit after `=`, it now moves to the next line and keeps its lambda on one line if it fits there, instead of always expanding the lambda. (https://github.com/Kotlin/ktfmt/issues/253)
 - Unused imports are now removed when their name only appears as a named argument, e.g. `size` in `foo(size = 20)`. (https://github.com/Kotlin/ktfmt/pull/735)
+- Multiline strings: fix the template expression detection (https://github.com/Kotlin/ktfmt/issues/736)
 
 ## [0.65]
 
