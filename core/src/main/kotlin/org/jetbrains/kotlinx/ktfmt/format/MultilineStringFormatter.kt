@@ -43,7 +43,7 @@ class MultilineStringFormatter(val continuationIndentSize: Int) {
         // Single line multiline strings are left alone
         continue
       }
-      if (multilineString.hasTemplateExpression()) {
+      if (multilineString.hasTemplateExpression) {
         // If there are any template expressions, we cannot format the string as it's possible that
         // the output of the template affects the result of the trimIndent/trimMargin call
         continue
@@ -57,14 +57,15 @@ class MultilineStringFormatter(val continuationIndentSize: Int) {
 
       val multiline = StringBuilder()
       // Open string
-      if (multilineString.isDollarString) multiline.append("$$")
+      if (multilineString.interpolationPrefix.length > 1)
+          multiline.append(multilineString.interpolationPrefix)
       multiline.append(TQ)
       multiline.appendLine()
 
       var isLastLineEmpty = true
 
       // String content
-      multilineString.getStringContent().forEach { lineContent ->
+      multilineString.stringContent.forEach { lineContent ->
         if (multilineString.usesTrimMargin || lineContent.isNotEmpty()) {
           multiline.append(indentation)
           multiline.append(multilineString.indentationSuffix)
@@ -115,7 +116,7 @@ class MultilineStringFormatter(val continuationIndentSize: Int) {
             super.visitQualifiedExpression(expression)
             val receiver = expression.receiverExpression
             if (receiver !is KtStringTemplateExpression) return
-            val isDollarString = receiver.text.startsWith("$$")
+            val interpolationPrefix = receiver.interpolationPrefix?.text ?: "$"
             val selectorExpression = expression.selectorExpression?.text.orEmpty().trim()
             val isTrimMargin = selectorExpression.startsWith("trimMargin()")
             val isTrimIndent = selectorExpression.startsWith("trimIndent()")
@@ -141,7 +142,7 @@ class MultilineStringFormatter(val continuationIndentSize: Int) {
               strings.add(
                   MultilineTrimmedString(
                       usesTrimMargin = isTrimMargin,
-                      isDollarString = isDollarString,
+                      interpolationPrefix = interpolationPrefix,
                       indentCount = indentCount,
                       lines = code.lines().subList(lineStart, lineEnd + 1),
                       lineStart = lineStart,
@@ -167,7 +168,7 @@ internal data class MultilineTrimmedString(
     /* Whether this is a trimMargin or a trimIndent call. */
     val usesTrimMargin: Boolean,
     /* Whether this is a dollar string or a simple string. */
-    val isDollarString: Boolean,
+    val interpolationPrefix: String,
     /* The number of spaces to indent the string template. */
     val indentCount: Int,
     /* The lines of the string template, inclunding the trimX call. */
@@ -185,53 +186,48 @@ internal data class MultilineTrimmedString(
     /* Comments between the closing """ and the .trimX() call. */
     val commentsBetweenStringAndTrimCall: List<String> = emptyList(),
 ) {
-  companion object {
-    private val simpleTemplateExpressionRegex = Regex("""\${'$'}{1}((\{?[A-Za-z_\s])|\{$)""")
-    private val dollarTemplateExpressionRegex = Regex("""\${'$'}{2}((\{?[A-Za-z_\s])|\{$)""")
-  }
-
   val usesTrimIndent: Boolean
     get() = !usesTrimMargin
 
   val lastStringLineIndex: Int = lines.indexOfLast { TQ in it }
 
   /* The minimal indent level of the string template, useful to adjust trimIndent. */
-  val minimalIndent: Int
-    get() =
-        (lines.subList(1, lastStringLineIndex) +
-                // Cannot include anything before the string opening `"""`
-                lines.first().substringAfterLast(TQ) +
-                // Cannot include anything after the string closing `"""`
-                lines[lastStringLineIndex].substringBefore(TQ))
-            .minOf { if (it.isBlank()) Int.MAX_VALUE else it.indentLevel() }
+  val minimalIndent: Int =
+      lines
+          .take(lastStringLineIndex + 1)
+          .mapIndexed { index, line ->
+            when (index) {
+              // Cannot include anything before the string opening `"""`
+              0 -> line.substringAfterLast(TQ)
+              // Cannot include anything after the string closing `"""`
+              lastStringLineIndex -> line.substringBefore(TQ)
+              else -> line
+            }
+          }
+          .filterNot(String::isBlank)
+          .minOfOrNull { it.indentLevel() } ?: 0
 
   val indentationSuffix: String = if (usesTrimMargin) "|" else ""
 
   /* The number of lines in the string template, excluding the trimX call. */
   val stringLineCount: Int = lastStringLineIndex + 1
 
-  fun hasTemplateExpression(): Boolean {
-    val regex = if (isDollarString) dollarTemplateExpressionRegex else simpleTemplateExpressionRegex
-    return lines.any { regex.find(it) != null }
-  }
-
-  fun getStringContent(): List<String> {
-    return buildList<String> {
-      lines.forEachIndexed { i, line ->
-        if (i == 0 || i == lastStringLineIndex) {
-          val stringContent = if (i == 0) line.substringAfter(TQ) else line.substringBeforeLast(TQ)
-          // Ignores first and last line content if they are blank
-          if (stringContent.isNotBlank()) {
-            add(stringContent.trimmed())
-          }
-        } else if (i > lastStringLineIndex) {
-          // No longer part of the string template, so we can ignore it
-        } else {
-          add(line.trimmed())
+  val stringContent: List<String> = buildList {
+    lines.forEachIndexed { i, line ->
+      if (i == 0 || i == lastStringLineIndex) {
+        val stringContent = if (i == 0) line.substringAfter(TQ) else line.substringBeforeLast(TQ)
+        // Ignores first and last line content if they are blank
+        if (stringContent.isNotBlank()) {
+          add(stringContent.trimmed())
         }
+      } else if (i > lastStringLineIndex) {
+        // No longer part of the string template, so we can ignore it
+      } else {
+        add(line.trimmed())
       }
     }
   }
+  val hasTemplateExpression: Boolean = stringContent.any { interpolationPrefix in it }
 
   private fun String.indentLevel(): Int = length - trimStart().length
 
