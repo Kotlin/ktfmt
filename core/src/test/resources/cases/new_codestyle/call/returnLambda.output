@@ -1,0 +1,5 @@
+fun foo() {
+  getContainingDeclarationForDependentDeclaration(symbol)?.let {
+    return it
+  }
+}
