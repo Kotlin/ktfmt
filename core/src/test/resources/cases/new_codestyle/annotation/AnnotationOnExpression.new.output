@@ -78,7 +78,7 @@ fun statements() {
     try {} catch (@Anno e: Exception) {}
 
     try {} catch (
-        @Anno("arg") e: IllegalStateException,) {
+        @Anno("arg") e: IllegalStateException) {
         report()
     }
 

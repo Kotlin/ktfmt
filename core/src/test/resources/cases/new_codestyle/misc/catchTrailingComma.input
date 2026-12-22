@@ -1,0 +1,9 @@
+// MAX_WIDTH 40
+
+fun foo() {
+    try {
+        foo()
+    } catch (e: AVeryVeryLongExceptionName) {
+        bar()
+    }
+}
