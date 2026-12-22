@@ -1,0 +1,10 @@
+// MAX_WIDTH 50
+
+fun foo() {
+    val first =
+        AVeryVeryVeryLongReceiverNameAAAAAAAAAAAAAAAAAA::class
+    val first =
+        AVeryVeryVeryLongReceiverNameAAAAAA::class
+    val first =
+        AVeryVeryVeryLongReceiverNameAAAA::class
+}
