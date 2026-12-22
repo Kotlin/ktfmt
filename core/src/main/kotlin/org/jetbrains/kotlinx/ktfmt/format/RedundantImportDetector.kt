@@ -143,8 +143,8 @@ internal class RedundantImportDetector(val enabled: Boolean) {
       val links = kdocSection.getChildrenOfType<KDocLink>() + tagLinks
 
       val references = links.flatMap { link ->
-        link.getChildrenOfType<KDocName>().mapNotNull {
-          it.getQualifiedName().firstOrNull()?.trim('[', ']')
+        link.getChildrenOfType<KDocName>().flatMap {
+          it.getQualifiedName()
         }
       }
 
