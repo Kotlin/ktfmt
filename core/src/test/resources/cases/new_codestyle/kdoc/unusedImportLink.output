@@ -1,0 +1,4 @@
+import org.jetbrains.kotlin.analysis.api.projectStructure.copyOrigin
+
+/** [PsiFile.copyOrigin] must point to the copy source */
+fun foo() {}
