@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.com.intellij.psi.PsiWhiteSpace
 import org.jetbrains.kotlin.com.intellij.psi.impl.source.tree.LeafPsiElement
 import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.psi.KtCatchClause
 import org.jetbrains.kotlin.psi.KtClassBody
 import org.jetbrains.kotlin.psi.KtCollectionLiteralExpression
 import org.jetbrains.kotlin.psi.KtElement
@@ -90,6 +91,9 @@ object TrailingCommas {
         is KtParameterList -> {
           if (element.parent is KtFunctionLiteral && element.parent.parent is KtLambdaExpression) {
             return // Never add trailing commas to lambda param lists
+          }
+          if (element.parent is KtCatchClause) {
+            return // Never add trailing commas to catch clauses
           }
         }
         is KtClassBody -> {
