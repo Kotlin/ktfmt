@@ -1,0 +1,7 @@
+// MAX_WIDTH 50
+
+fun foo() {
+    val first = AVeryVeryVeryLongReceiverName::toString
+    val second = first::AVeryVeryVeryLongFunctionName
+    val third = String::toString // with a line comment
+}
