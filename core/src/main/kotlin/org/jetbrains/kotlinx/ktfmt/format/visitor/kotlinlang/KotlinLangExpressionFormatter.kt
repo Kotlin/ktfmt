@@ -6,6 +6,7 @@ import com.google.googlejavaformat.layout.LayoutBuilder
 import java.util.Optional
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtBinaryExpression
+import org.jetbrains.kotlin.psi.KtCallableReferenceExpression
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtParenthesizedExpression
 import org.jetbrains.kotlin.psi.KtPostfixExpression
@@ -117,5 +118,22 @@ internal class KotlinLangExpressionFormatterImpl : ExpressionFormatterImpl() {
       format(currentExpression.right)
     }
     builder.close()
+  }
+
+  context(_: FormatterStateHolder)
+  override fun formatCallableReferenceExpression(expression: KtCallableReferenceExpression) {
+    builder.sync(expression)
+    format(expression.receiverExpression)
+
+    // For some reason, expression.receiverExpression doesn't contain the question-mark token in
+    // case of a nullable type, e.g., in String?::isNullOrEmpty.
+    // Instead, KtCallableReferenceExpression exposes a method that looks for the QUEST token in
+    // its children.
+    if (expression.hasQuestionMarks) {
+      builder.token("?")
+    }
+
+    builder.token("::")
+    format(expression.callableReference)
   }
 }
