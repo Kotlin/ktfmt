@@ -1,8 +1,10 @@
 package org.jetbrains.kotlinx.ktfmt.format.visitor.kotlinlang
 
 import com.google.googlejavaformat.Doc
+import com.google.googlejavaformat.OpsBuilder
 import com.google.googlejavaformat.Output.BreakTag
 import java.util.Optional
+import org.jetbrains.kotlin.com.intellij.psi.PsiComment
 import org.jetbrains.kotlin.psi.KtArrayAccessExpression
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtExpression
@@ -13,6 +15,8 @@ import org.jetbrains.kotlin.psi.KtQualifiedExpression
 import org.jetbrains.kotlin.psi.KtSimpleNameExpression
 import org.jetbrains.kotlin.psi.KtValueArgument
 import org.jetbrains.kotlin.psi.KtWhenExpression
+import org.jetbrains.kotlin.psi.psiUtil.children
+import org.jetbrains.kotlin.psi.psiUtil.startsWithComment
 import org.jetbrains.kotlinx.ktfmt.format.visitor.CallFormatterImpl
 import org.jetbrains.kotlinx.ktfmt.format.visitor.FormatterStateHolder
 import org.jetbrains.kotlinx.ktfmt.format.visitor.GroupInfo
@@ -27,9 +31,12 @@ import org.jetbrains.kotlinx.ktfmt.format.visitor.chainParts
 import org.jetbrains.kotlinx.ktfmt.format.visitor.chainRoot
 import org.jetbrains.kotlinx.ktfmt.format.visitor.computeGroups
 import org.jetbrains.kotlinx.ktfmt.format.visitor.expressionBreakIndent
+import org.jetbrains.kotlinx.ktfmt.format.visitor.fail
 import org.jetbrains.kotlinx.ktfmt.format.visitor.format
 import org.jetbrains.kotlinx.ktfmt.format.visitor.formatAssignmentLikeExpression
 import org.jetbrains.kotlinx.ktfmt.format.visitor.formatCommaSeparatedList
+import org.jetbrains.kotlinx.ktfmt.format.visitor.formatStatement
+import org.jetbrains.kotlinx.ktfmt.format.visitor.formatStatements
 import org.jetbrains.kotlinx.ktfmt.format.visitor.hasOwnLineCommentBeforeSelector
 import org.jetbrains.kotlinx.ktfmt.format.visitor.hasSourceNewlineInLambdaBody
 import org.jetbrains.kotlinx.ktfmt.format.visitor.hugPoint
@@ -405,6 +412,51 @@ internal class KotlinLangCallFormatterImpl : CallFormatterImpl() {
           postfix = "]",
           breakBeforePostfix = true,
       )
+    }
+  }
+
+  context(_: FormatterStateHolder)
+  override fun formatLambdaBody(
+      lambdaExpression: KtLambdaExpression,
+      bodyIndent: Indentation,
+      braceIndent: Indentation,
+  ) {
+    val bodyExpression = lambdaExpression.bodyExpression ?: fail()
+    val expressionStatements = bodyExpression.children
+    val blockComments =
+        bodyExpression.children().filter { it is PsiComment && it.text.startsWith("/*") }.toList()
+
+    val hasBody = expressionStatements.isNotEmpty() || blockComments.isNotEmpty()
+
+    if (!hasBody) return
+
+    builder.breakOp(Doc.FillMode.UNIFIED, "", bodyIndent)
+    builder.block(bodyIndent) {
+      if (expressionStatements.isNotEmpty()) {
+        builder.blankLineWanted(OpsBuilder.BlankLineWanted.NO)
+
+        val shouldForceMultiline =
+            options.preserveLambdaBreaks && lambdaExpression.hasSourceNewlineInLambdaBody
+
+        val singleLineStatement =
+            expressionStatements.size == 1 && !bodyExpression.startsWithComment()
+
+        if (!shouldForceMultiline && singleLineStatement) {
+          formatStatement(expressionStatements[0])
+        } else {
+          formatStatements(expressionStatements)
+        }
+      } else {
+        builder.fenceComments()
+        builder.blankLineWanted(OpsBuilder.BlankLineWanted.NO)
+        for ([i, comment] in blockComments.withIndex()) {
+          if (i > 0) {
+            builder.forcedBreak()
+          }
+          builder.token(comment.text)
+        }
+      }
+      builder.breakOp(Doc.FillMode.UNIFIED, " ", braceIndent)
     }
   }
 }
